@@ -1590,7 +1590,8 @@ export function useChatManager(session, activeChannel, activeDm, view, dms) {
     return {
       file_url: publicUrl,
       file_type: fileType,
-      file_name: (file.name || `attachment.${fileExt}`).slice(0, 160),
+      // The server can read this column. In a DM the real name travels inside the encrypted blob.
+      file_name: encrypted ? kind : (file.name || `attachment.${fileExt}`).slice(0, 160),
       file_size: file.size,
       is_spoiler: isSpoiler
     }

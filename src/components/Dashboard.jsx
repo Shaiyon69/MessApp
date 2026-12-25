@@ -1070,6 +1070,8 @@ export default function Dashboard({ session, initialInviteCode = null }) {
   useEffect(() => onRealtime('dm_activity', (message) => {
     const roomId = message.dm_room_id
     if (!dmsRef.current.some(dm => dm.dm_room_id === roomId)) return
+    // Chimaera-only rows are placeholders Messapp cannot read: no sound, toast or unread dot.
+    if (message.chimaera_only) return
     const messageAt = message.created_at || new Date().toISOString();
     const isOwnMessage = message.profile_id === session.user.id;
     const isOpenRoom = activeDmRef.current?.dm_room_id === roomId;

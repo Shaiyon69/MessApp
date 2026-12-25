@@ -1122,6 +1122,7 @@ export default function UserSettingsModal({ session, settingsConfig, setSettings
                     </div>
                     <div className="p-5 sm:p-6 text-gray-400 type-body leading-relaxed space-y-4">
                       <p>Absolute privacy is the foundation of our architecture. MessApp deploys strictly implemented End-to-End Encryption (AES-GCM) across all direct communications. We physically lack the cryptographic keys required to decipher, read, or intercept your private data.</p>
+                      <p>Server channels are not end-to-end encrypted. Their messages and files can be read on our servers.</p>
                       <h5 className="text-[var(--text-main)] font-bold mt-4">Data Minimization</h5>
                       <p>We capture only the bare minimum telemetry required for network stability: your authentication email and explicit public profile variables. Encrypted payloads are routed through our servers strictly for delivery synchronization and are inaccessible to our infrastructure.</p>
                       <h5 className="text-[var(--text-main)] font-bold mt-4">Data Eradication</h5>

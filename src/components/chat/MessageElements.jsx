@@ -540,15 +540,16 @@ const InviteCard = ({ code }) => {
   )
 }
 
-export const LinkPreview = ({ url }) => {
+export const LinkPreview = ({ url, isPrivate }) => {
   const inviteCode = useMemo(() => findInviteCodes(url)[0] || null, [url])
-  return inviteCode ? <InviteCard code={inviteCode} /> : <UrlPreview url={url} />
+  return inviteCode ? <InviteCard code={inviteCode} /> : <UrlPreview url={url} isPrivate={isPrivate} />
 }
 
-const UrlPreview = ({ url }) => {
+// isPrivate: a DM link is never sent to the preview service, which would see it.
+const UrlPreview = ({ url, isPrivate }) => {
   const safeUrl = useMemo(() => safeHttpUrl(url), [url])
   const [preview, setPreview] = useState(() => linkPreviewCache.get(safeUrl) ?? null)
-  const [loading, setLoading] = useState(() => !linkPreviewCache.has(safeUrl))
+  const [loading, setLoading] = useState(() => !isPrivate && !linkPreviewCache.has(safeUrl))
   const youtubeEmbedUrl = useMemo(() => safeUrl ? getYouTubeEmbedUrl(safeUrl) : null, [safeUrl])
   const { host: fallbackHost, path: fallbackPath } = useMemo(
     () => (safeUrl ? describeLink(safeUrl) : { host: '', path: '' }),
@@ -556,7 +557,7 @@ const UrlPreview = ({ url }) => {
   )
 
   useEffect(() => {
-    if (!safeUrl || youtubeEmbedUrl) {
+    if (!safeUrl || youtubeEmbedUrl || isPrivate) {
       setPreview(null)
       setLoading(false)
       return
@@ -590,7 +591,7 @@ const UrlPreview = ({ url }) => {
     return () => {
       active = false
     }
-  }, [fallbackHost, safeUrl, youtubeEmbedUrl])
+  }, [fallbackHost, isPrivate, safeUrl, youtubeEmbedUrl])
 
   if (!safeUrl) return null
 
@@ -1896,7 +1897,7 @@ export const MemoizedMessage = React.memo(({
 
                   {visiblePreviewLinks?.map((link, i) => (
                     <div key={`link-prev-${m.id}-${i}`} className={`${visibleContent ? 'mt-1' : ''} ${alignRight ? 'flex justify-end' : 'flex justify-start'}`}>
-                      <LinkPreview url={link.url} />
+                      <LinkPreview url={link.url} isPrivate={!m.channel_id} />
                     </div>
                   ))}
 
